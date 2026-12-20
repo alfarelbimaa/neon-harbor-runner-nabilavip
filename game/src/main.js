@@ -1,4 +1,4 @@
-// main.js — Neon Harbor Runner shell: keyboard/mouse input, chase and
+// main.js — Neon Harbor Runner dawn shell: keyboard/mouse input, chase and
 // cockpit cameras, particle bursts, speed lines, screen flow (title →
 // sortie → verdict), autopilot demo, and deterministic screenshot staging.
 import { autopilotInput, newRun, nextGate, stepRun } from './flight-model.js';
@@ -156,7 +156,7 @@ function render() {
   const gate = nextGate(run);
   // far-to-near for gates, cells and drones so nearer neon overlaps cleanly
   const items = [
-    ...run.course.gates.map((g) => ({ z: g.z, draw: () => drawGate(ctx, view, g, g === gate, time) })),
+    ...run.course.gates.map((g) => ({ z: g.z, draw: () => drawGate(ctx, view, g, g === gate, time, screen !== 'title') })),
     ...run.course.cells.map((c) => ({ z: c.z, draw: () => drawCell(ctx, view, c, time) })),
     ...run.course.drones.map((d) => ({ z: d.z, draw: () => drawDrone(ctx, view, d, run, time) })),
   ].sort((a, b) => b.z - a.z);
@@ -165,6 +165,11 @@ function render() {
   drawSpeedLines(w, h);
   if (cockpit && screen !== 'title') drawCockpit(ctx, w, h, run, time);
   else drawJetChase(ctx, w, h, run, time);
+  // a close next gate rings the jet: redraw it over the airframe so the
+  // gold ring reads as encircling the aircraft on final approach to it
+  if (!cockpit && screen !== 'title' && gate && gate.z - view.camZ < 300) {
+    drawGate(ctx, view, gate, true, time);
+  }
   // particles
   for (const pt of particles) {
     ctx.globalAlpha = Math.max(0, Math.min(1, pt.life * 1.8));
@@ -195,19 +200,22 @@ function stageShot(name) {
   run = newRun(0);
   const p = run.plane;
   if (name === 'cover') {
-    Object.assign(p, { x: 1, y: 59, z: 398, speed: 292, throttle: 0.94, bank: -0.16, pitch: 0.12, heading: 42, boosting: true });
+    // lined up on gate 2 (x 16, y 66, z 540) so the gold ring sits huge
+    // and centred right in front of the jet
+    Object.assign(p, { x: 15, y: 60, z: 425, speed: 292, throttle: 0.94, bank: -0.10, pitch: 0.10, heading: 42, boosting: true });
     run.course.gates[0].state = 'hit';
     run.course.cells[0].taken = true;
     run.gatesHit = 1; run.combo = 2; run.bestCombo = 2; run.cells = 1;
     run.message = 'GATE 1 CENTRED +960'; run.messageT = 2;
     screen = 'fly';
   } else if (name === 'cockpit') {
-    Object.assign(p, { x: -3, y: 27, z: 1746, speed: 196, throttle: 0.42, bank: 0.05, pitch: -0.14, heading: 43 });
+    Object.assign(p, { x: -2, y: 24, z: 1772, speed: 196, throttle: 0.42, bank: 0.04, pitch: -0.14, heading: 43 });
     run.course.gates.forEach((g) => { g.state = 'hit'; });
     run.gatesHit = 6; run.combo = 6; run.bestCombo = 6; run.cells = 4; run.fuel = 58;
     cockpit = true; screen = 'fly';
   } else if (name === 'title') {
-    Object.assign(p, { x: 0, y: 57, z: 352, speed: 252, throttle: 0.7, bank: 0.1, heading: 42 });
+    Object.assign(p, { x: 14, y: 59, z: 430, speed: 252, throttle: 0.7, bank: 0.08, heading: 42 });
+    run.course.gates[0].state = 'hit'; run.gatesHit = 1; run.combo = 1;
     screen = 'title';
   } else if (name === 'victory') {
     Object.assign(p, { x: 1, y: 2.2, z: 2075, speed: 64, throttle: 0.1, heading: 42 });

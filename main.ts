@@ -1,14 +1,14 @@
-// Neon Harbor Runner hands in a night-jet sortie over a neon harbour
-// (Node 22, standard library only): thread six glowing gates between lit
+// Neon Harbor Runner hands in a dawn-jet sortie over a golden harbour
+// (Node 22, standard library only): thread six gold gates between sunlit
 // towers, sip energy cells to keep the tanks alive, dodge patrol drones,
-// then put the VX-9 down slow and centred on the landing deck. Three
-// missions (Harbor Run, Storm Courier, Night Intercept), chase and cockpit
-// cameras, glass ALT/SPD/HDG instruments, an autopilot demo, and synthesized
-// WebAudio. The game is this directory's game/ folder, plain static files a
-// desktop browser loads offline; this program copies game/ and screenshots/
-// to /output and writes /output/dossier.json with the vendored make.fun
-// library, sized by the dossier budget below so the source outline and the
-// screenshot sheet both reach the judge whole.
+// then put the VX-9 down slow and centred on the island deck. Three
+// missions (Harbor Run, Storm Courier, Golden Intercept), chase and cockpit
+// cameras, big analog ALT/SPD gauges with HDG compass, an autopilot demo,
+// and synthesized WebAudio. The game is this directory's game/ folder, plain
+// static files a desktop browser loads offline; this program copies game/
+// and screenshots/ to /output and writes /output/dossier.json with the
+// vendored make.fun library, sized by the dossier budget below so the source
+// outline and the screenshot sheet both reach the judge whole.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
