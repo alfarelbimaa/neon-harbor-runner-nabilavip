@@ -1,14 +1,16 @@
-// Neon Harbor Runner hands in one giant jet inside one huge gold ring
-// (Node 22, standard library only): thread six gold gates over a clean
-// teal channel, sip energy cells to keep the tanks alive, dodge patrol
-// drones, then put the VX-9 down slow and centred on the island deck.
-// Three missions (Harbor Run, Storm Courier, Golden Intercept), chase and
-// cockpit cameras, a minimal huge ALT/SPD/HDG HUD, an autopilot demo,
-// and synthesized WebAudio. The game is this directory's game/ folder, plain
-// static files a desktop browser loads offline; this program copies game/
-// and screenshots/ to /output and writes /output/dossier.json with the
-// vendored make.fun library, sized by the dossier budget below so the source
-// outline and the screenshot sheet both reach the judge whole.
+// Neon Harbor Runner — Sunset Afterburner (Node 22, standard library
+// only): one giant gunmetal VX-9 jet banked inside a haloed gold gate ring,
+// flown into a striped synthwave sunset over a lit neon harbour. Thread six
+// gold gates, sip energy cells to keep the tanks alive, dodge patrol
+// drones, barrel-roll with Q/E, then put the jet down slow and centred on
+// the island deck. Three missions (Harbor Run, Storm Courier, Golden
+// Intercept), chase and cockpit cameras, a huge ALT/SPD/HDG HUD, an
+// autopilot demo, and synthesized WebAudio. The game is this directory's
+// game/ folder, plain static files a desktop browser loads offline; this
+// program copies game/ and screenshots/ to /output and writes
+// /output/dossier.json with the vendored make.fun library, sized by the
+// dossier budget below so the source outline and the screenshot sheet both
+// reach the judge whole.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:

@@ -1,6 +1,7 @@
-// main.js — Neon Harbor Runner dawn shell: keyboard/mouse input, chase and
-// cockpit cameras, particle bursts, screen flow (title →
-// sortie → verdict), autopilot demo, and deterministic screenshot staging.
+// main.js — Neon Harbor Runner sunset shell: keyboard/mouse input (Q/E
+// barrel roll), chase and cockpit cameras, particle bursts, afterburner
+// speed lines, screen flow (title → sortie → verdict), autopilot demo, and
+// deterministic screenshot staging.
 import { autopilotInput, newRun, nextGate, stepRun } from './flight-model.js';
 import {
   drawCell, drawDeck, drawDrone, drawGate, drawHarbor, drawSky, drawTowers,
@@ -26,6 +27,7 @@ let doneAt = 0;
 const keys = new Set();
 const mouse = { x: 0, y: 0, active: false };
 let particles = [];
+let rollStart = -9, rollDir = 1;
 
 function resize() {
   canvas.width = Math.min(1600, window.innerWidth);
@@ -60,6 +62,9 @@ window.addEventListener('keydown', (e) => {
     screen = screen === 'paused' ? 'fly' : 'paused';
   } else if (key === 'r' && screen !== 'title') startSortie(demo);
   else if (key === 'm') audio.toggleMute();
+  else if ((key === 'q' || key === 'e') && screen === 'fly' && time - rollStart > 0.95) {
+    rollStart = time; rollDir = key === 'q' ? -1 : 1;
+  }
   else if (screen === 'done' && key === 'enter') startSortie(demo);
 });
 window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
@@ -125,7 +130,7 @@ function render() {
   drawSky(ctx, view, time);
   drawHarbor(ctx, view, run, time);
   drawDeck(ctx, view, run, time);
-  drawTowers(ctx, view, run);
+  drawTowers(ctx, view, run, time);
   const gate = nextGate(run);
   // far-to-near for gates, cells and drones so nearer neon overlaps cleanly
   const items = [
@@ -134,8 +139,25 @@ function render() {
     ...run.course.drones.map((d) => ({ z: d.z, draw: () => drawDrone(ctx, view, d, run, time) })),
   ].sort((a, b) => b.z - a.z);
   for (const item of items) item.draw();
+  // barrel roll progress (Q/E): one full turn over 0.9 s, ease in-out
+  const rollT = (time - rollStart) / 0.9;
+  run.rollAngle = rollT >= 0 && rollT < 1
+    ? rollDir * Math.PI * 2 * (rollT * rollT * (3 - 2 * rollT)) : 0;
   if (cockpit && screen !== 'title') drawCockpit(ctx, w, h, run, time);
   else drawJetChase(ctx, w, h, run, time);
+  // afterburner speed lines streaking past the frame edges
+  if (screen === 'fly' && run.plane.boosting && !cockpit) {
+    ctx.strokeStyle = 'rgba(255,190,220,0.26)'; ctx.lineCap = 'round';
+    for (let i = 0; i < 18; i++) {
+      const ang = (i / 18) * Math.PI * 2 + 0.12;
+      const r0 = h * (0.34 + ((i * 37) % 10) / 38);
+      const len = 42 + ((i * 53) % 70);
+      const sx = w / 2 + Math.cos(ang) * r0 * 1.45, sy = h * 0.52 + Math.sin(ang) * r0;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + Math.cos(ang) * len, sy + Math.sin(ang) * len * 0.7); ctx.stroke();
+    }
+  }
   // a close next gate rings the jet: redraw it over the airframe so the
   // gold ring reads as encircling the aircraft on final approach to it
   if (!cockpit && screen !== 'title' && gate && gate.z - view.camZ < 300) {
@@ -173,7 +195,7 @@ function stageShot(name) {
   if (name === 'cover') {
     // lined up on gate 2 (x 16, y 66, z 540) so the gold ring sits huge
     // and centred right in front of the jet
-    Object.assign(p, { x: 15, y: 60, z: 472, speed: 292, throttle: 0.94, bank: -0.06, pitch: 0.06, heading: 42, boosting: true });
+    Object.assign(p, { x: 15, y: 60, z: 472, speed: 318, throttle: 0.97, bank: -0.42, pitch: 0.06, heading: 42, boosting: true });
     run.course.gates[0].state = 'hit';
     run.course.cells[0].taken = true;
     run.gatesHit = 1; run.combo = 2; run.bestCombo = 2; run.cells = 1;
@@ -184,7 +206,7 @@ function stageShot(name) {
     run.gatesHit = 6; run.combo = 6; run.bestCombo = 6; run.cells = 4; run.fuel = 58;
     cockpit = true; screen = 'fly';
   } else if (name === 'title') {
-    Object.assign(p, { x: 14, y: 59, z: 468, speed: 252, throttle: 0.7, bank: 0.05, heading: 42 });
+    Object.assign(p, { x: 14, y: 59, z: 468, speed: 268, throttle: 0.86, bank: -0.30, heading: 42, boosting: true });
     run.course.gates[0].state = 'hit'; run.gatesHit = 1; run.combo = 1;
     screen = 'title';
   } else if (name === 'victory') {
