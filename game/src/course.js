@@ -1,4 +1,4 @@
-// course.js — the three dawn sorties over Neon Harbor: gate line, energy
+// course.js — the three sorties over Neon Harbor: gate line, energy
 // cells, patrol drones, harbour towers and the landing deck. Pure data and
 // scoring rules, so the autopilot simulation in Node flies the same course
 // the browser renders.
@@ -7,15 +7,15 @@ export const DECK = { z0: 1920, z1: 2200, halfWidth: 15, touchdownZ: 2010 };
 
 export const MISSIONS = [
   {
-    id: 1, name: 'Harbor Run', brief: 'Thread 6 gold gates at dawn, sip the cells, grease the deck.',
+    id: 1, name: 'Harbor Run', brief: '6 gold gates, then the deck.',
     gateRadius: 17, wind: 0, droneSpeed: 0.7, fuel: 100, par: 42,
   },
   {
-    id: 2, name: 'Storm Courier', brief: 'Crosswind gusts shove the jet between the harbour towers.',
+    id: 2, name: 'Storm Courier', brief: 'Crosswind gusts, tighter line.',
     gateRadius: 15, wind: 9, droneSpeed: 1.0, fuel: 92, par: 40,
   },
   {
-    id: 3, name: 'Golden Intercept', brief: 'Tight gates, fast drones, thin fuel. No wasted turns.',
+    id: 3, name: 'Golden Intercept', brief: 'Tight gates, fast drones, thin fuel.',
     gateRadius: 13, wind: 5, droneSpeed: 1.45, fuel: 82, par: 38,
   },
 ];

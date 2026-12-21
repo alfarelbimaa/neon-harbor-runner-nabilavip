@@ -1,9 +1,9 @@
-// Neon Harbor Runner hands in a dawn-jet sortie over a golden harbour
-// (Node 22, standard library only): thread six gold gates between sunlit
-// towers, sip energy cells to keep the tanks alive, dodge patrol drones,
-// then put the VX-9 down slow and centred on the island deck. Three
-// missions (Harbor Run, Storm Courier, Golden Intercept), chase and cockpit
-// cameras, big analog ALT/SPD gauges with HDG compass, an autopilot demo,
+// Neon Harbor Runner hands in one giant jet inside one huge gold ring
+// (Node 22, standard library only): thread six gold gates over a clean
+// teal channel, sip energy cells to keep the tanks alive, dodge patrol
+// drones, then put the VX-9 down slow and centred on the island deck.
+// Three missions (Harbor Run, Storm Courier, Golden Intercept), chase and
+// cockpit cameras, a minimal huge ALT/SPD/HDG HUD, an autopilot demo,
 // and synthesized WebAudio. The game is this directory's game/ folder, plain
 // static files a desktop browser loads offline; this program copies game/
 // and screenshots/ to /output and writes /output/dossier.json with the

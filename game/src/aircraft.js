@@ -8,8 +8,8 @@
 export function drawJetChase(ctx, w, h, run, time) {
   const p = run.plane;
   const cx = w / 2 + p.bank * w * 0.03;
-  const cy = h * 0.675 - p.pitch * h * 0.016;
-  const u = (Math.min(w, h) / 800) * 1.30; // design unit — the jet fills the frame
+  const cy = h * 0.66 - p.pitch * h * 0.016;
+  const u = (Math.min(w, h) / 800) * 1.58; // v3: one giant subject fills the frame
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(p.bank * 0.32);
@@ -46,22 +46,6 @@ export function drawJetChase(ctx, w, h, run, time) {
     ctx.beginPath();
     ctx.moveTo(side * 218, 16); ctx.lineTo(side * 244, 24); ctx.lineTo(side * 252, 46);
     ctx.lineTo(side * 222, 50); ctx.closePath(); ctx.fill();
-    // flap / aileron panel lines
-    ctx.strokeStyle = 'rgba(120,90,60,0.6)'; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(side * 96, 2); ctx.lineTo(side * 118, 50); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(side * 162, 20); ctx.lineTo(side * 178, 52); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(side * 60, 30); ctx.lineTo(side * 210, 44); ctx.stroke();
-    // roundel on each wing
-    ctx.fillStyle = '#12879b';
-    ctx.beginPath(); ctx.ellipse(side * 140, 30, 17, 8.5, side * 0.16, 0, 7); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.ellipse(side * 140, 30, 10.5, 5.2, side * 0.16, 0, 7); ctx.fill();
-    ctx.fillStyle = '#f06423';
-    ctx.beginPath(); ctx.ellipse(side * 140, 30, 5, 2.6, side * 0.16, 0, 7); ctx.fill();
-    // underwing pod
-    ctx.fillStyle = '#e8dcc4';
-    ctx.beginPath(); ctx.ellipse(side * 188, 52, 30, 7, side * 0.08, 0, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(120,90,60,0.5)'; ctx.lineWidth = 1.6; ctx.stroke();
     // nav light: red port, green starboard, blinking
     const on = Math.sin(time * 5.2 + (side < 0 ? 0 : 2.4)) > -0.2;
     ctx.fillStyle = side < 0 ? (on ? '#ff3355' : '#8a1a30') : (on ? '#17c964' : '#0d6e3a');
@@ -110,7 +94,7 @@ export function drawJetChase(ctx, w, h, run, time) {
     ctx.stroke();
   }
 
-  // big canopy reflecting the dawn sky, pilot helmet inside
+  // big canopy reflecting the sky
   const glass = ctx.createLinearGradient(0, -150, 0, -50);
   glass.addColorStop(0, '#cdeffd'); glass.addColorStop(0.4, '#5db9e8');
   glass.addColorStop(0.75, '#2e7fc4'); glass.addColorStop(1, '#ff9e64');
@@ -124,18 +108,9 @@ export function drawJetChase(ctx, w, h, run, time) {
   ctx.strokeStyle = 'rgba(30,70,110,0.7)'; ctx.lineWidth = 2.4; ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
   ctx.beginPath(); ctx.ellipse(-8, -118, 6.5, 20, 0.22, 0, 7); ctx.fill();
-  // helmet + visor
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath(); ctx.arc(0, -70, 11.5, 0, 7); ctx.fill();
-  ctx.fillStyle = '#f06423';
-  ctx.beginPath(); ctx.arc(0, -74, 11.5, Math.PI, 0); ctx.fill();
-  ctx.fillStyle = '#16324f'; ctx.fillRect(-11, -74, 22, 6);
-
   // orange spine stripe + formation lights
   ctx.strokeStyle = '#f06423'; ctx.lineWidth = 8; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(0, 56); ctx.stroke();
-  ctx.fillStyle = '#12879b';
-  for (const y of [-18, 10, 38]) { ctx.beginPath(); ctx.arc(0, y, 4, 0, 7); ctx.fill(); }
 
   // twin engine nozzles + afterburner flames
   for (const side of [-1, 1]) {

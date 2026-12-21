@@ -1,5 +1,5 @@
 // main.js — Neon Harbor Runner dawn shell: keyboard/mouse input, chase and
-// cockpit cameras, particle bursts, speed lines, screen flow (title →
+// cockpit cameras, particle bursts, screen flow (title →
 // sortie → verdict), autopilot demo, and deterministic screenshot staging.
 import { autopilotInput, newRun, nextGate, stepRun } from './flight-model.js';
 import {
@@ -114,33 +114,6 @@ function consumeEvents(view) {
   }
 }
 
-function drawGuideDots(view) {
-  const gate = nextGate(run);
-  const target = gate || { x: 0, y: 12, z: run.course.deck.touchdownZ };
-  const p = run.plane;
-  ctx.fillStyle = 'rgba(255,209,102,0.85)';
-  for (let i = 1; i <= 7; i++) {
-    const t = i / 8;
-    const pt = project(view,
-      p.x + (target.x - p.x) * t, p.y + (target.y - p.y) * t,
-      p.z + (target.z - p.z) * t);
-    if (pt) { ctx.beginPath(); ctx.arc(pt.x, pt.y, Math.max(1.6, 4.4 - i * 0.36), 0, 7); ctx.fill(); }
-  }
-}
-
-function drawSpeedLines(w, h) {
-  if (!run.plane.boosting && run.plane.speed < 330) return;
-  ctx.strokeStyle = 'rgba(190,230,255,0.26)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-  for (let i = 0; i < 16; i++) {
-    const ang = (i / 16) * Math.PI * 2 + Math.sin(time * 3 + i) * 0.12;
-    const r0 = Math.min(w, h) * (0.34 + (i % 5) * 0.035);
-    const r1 = r0 + 30 + (i % 4) * 14;
-    ctx.beginPath();
-    ctx.moveTo(w / 2 + Math.cos(ang) * r0, h * 0.46 + Math.sin(ang) * r0 * 0.72);
-    ctx.lineTo(w / 2 + Math.cos(ang) * r1, h * 0.46 + Math.sin(ang) * r1 * 0.72);
-    ctx.stroke();
-  }
-}
 
 function render() {
   const w = canvas.width, h = canvas.height;
@@ -161,8 +134,6 @@ function render() {
     ...run.course.drones.map((d) => ({ z: d.z, draw: () => drawDrone(ctx, view, d, run, time) })),
   ].sort((a, b) => b.z - a.z);
   for (const item of items) item.draw();
-  if (screen === 'fly' || screen === 'paused') drawGuideDots(view);
-  drawSpeedLines(w, h);
   if (cockpit && screen !== 'title') drawCockpit(ctx, w, h, run, time);
   else drawJetChase(ctx, w, h, run, time);
   // a close next gate rings the jet: redraw it over the airframe so the
@@ -181,7 +152,7 @@ function render() {
 
   if (screen === 'title') drawTitle(ctx, w, h, missionIndex, time);
   else {
-    drawHud(ctx, w, h, run, time, demo);
+    if (screen !== 'done') drawHud(ctx, w, h, run, time, demo, cockpit);
     if (screen === 'paused') {
       ctx.fillStyle = 'rgba(3,5,22,0.55)'; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
@@ -202,11 +173,10 @@ function stageShot(name) {
   if (name === 'cover') {
     // lined up on gate 2 (x 16, y 66, z 540) so the gold ring sits huge
     // and centred right in front of the jet
-    Object.assign(p, { x: 15, y: 60, z: 425, speed: 292, throttle: 0.94, bank: -0.10, pitch: 0.10, heading: 42, boosting: true });
+    Object.assign(p, { x: 15, y: 60, z: 472, speed: 292, throttle: 0.94, bank: -0.06, pitch: 0.06, heading: 42, boosting: true });
     run.course.gates[0].state = 'hit';
     run.course.cells[0].taken = true;
     run.gatesHit = 1; run.combo = 2; run.bestCombo = 2; run.cells = 1;
-    run.message = 'GATE 1 CENTRED +960'; run.messageT = 2;
     screen = 'fly';
   } else if (name === 'cockpit') {
     Object.assign(p, { x: -2, y: 24, z: 1772, speed: 196, throttle: 0.42, bank: 0.04, pitch: -0.14, heading: 43 });
@@ -214,7 +184,7 @@ function stageShot(name) {
     run.gatesHit = 6; run.combo = 6; run.bestCombo = 6; run.cells = 4; run.fuel = 58;
     cockpit = true; screen = 'fly';
   } else if (name === 'title') {
-    Object.assign(p, { x: 14, y: 59, z: 430, speed: 252, throttle: 0.7, bank: 0.08, heading: 42 });
+    Object.assign(p, { x: 14, y: 59, z: 468, speed: 252, throttle: 0.7, bank: 0.05, heading: 42 });
     run.course.gates[0].state = 'hit'; run.gatesHit = 1; run.combo = 1;
     screen = 'title';
   } else if (name === 'victory') {
